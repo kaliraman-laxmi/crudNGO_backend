@@ -56,14 +56,13 @@ class DonationService:
             """SELECT id, donor_type, donor_name, donation_date, donation_category,
                       amount, payment_method, transaction_id, receipt_required, receipt_number,
                       email_donor, notes, created_at, updated_at, is_active 
-               FROM donations WHERE id = %s""",
+               FROM donations WHERE id = %s AND is_active = 1""",  # ← added AND is_active = 1
             (did,)
         )
         if not row:
-            print(f"[DonationService] Donation id={did} NOT FOUND")
+            print(f"[DonationService] Donation id={did} NOT FOUND or inactive")
             return None
         return self._row_to_donation(row)
-
     # -----------------------------------------------------------------------
     # CREATE
     # -----------------------------------------------------------------------
@@ -120,7 +119,7 @@ class DonationService:
             """SELECT id, donor_type, donor_name, donation_date, donation_category,
                       amount, payment_method, transaction_id, receipt_required, receipt_number,
                       email_donor, notes, created_at, updated_at, is_active 
-               FROM donations"""
+               FROM donations WHERE is_active = 1"""  # ← added WHERE is_active = 1
         )
 
         result = []
@@ -153,7 +152,7 @@ class DonationService:
             """SELECT id, donor_type, donor_name, donation_date, donation_category,
                       amount, payment_method, transaction_id, receipt_required, receipt_number,
                       email_donor, notes, created_at, updated_at, is_active 
-               FROM donations WHERE donation_category = %s""",
+               FROM donations WHERE donation_category = %s AND is_active = 1""",  # ← added AND is_active = 1
             (catg,)
         )
 
@@ -221,6 +220,11 @@ class DonationService:
         if not donate:
             return ApiResponse.not_found(f"Donation with id={did} not found")
 
-        self.db.run("DELETE FROM donations WHERE id = %s", (did,))
-        print(f"[DonationService] Deleted -> {donate}")
+        # Soft delete — just mark inactive
+        self.db.run(
+            "UPDATE donations SET is_active = 0 WHERE id = %s",  # ← was DELETE, now UPDATE
+            (did,)
+        )
+        print(f"[DonationService] Soft deleted -> {donate}")
         return ApiResponse.success(message=f"Donation '{donate.full_donor_name()}' deleted successfully")
+

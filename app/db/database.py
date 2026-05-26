@@ -10,9 +10,9 @@ DB_CONFIG = {
     "host":     "localhost",
     "port":     3306,
     "user":     "root",
-    "password": "La24@chry",
+    "password": "123412345",
     # "password": "Somenath@2125",
-    "database": "company_db"
+    "database": "ngo_db"
 }
 
 

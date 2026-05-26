@@ -20,11 +20,15 @@ def init():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id         INT AUTO_INCREMENT PRIMARY KEY,
-            username   VARCHAR(100) NOT NULL UNIQUE,
-            email      VARCHAR(150) NOT NULL UNIQUE,
+            username   VARCHAR(20)  NOT NULL UNIQUE,
             password   VARCHAR(255) NOT NULL,
-            is_active  BOOLEAN DEFAULT TRUE,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            full_name  VARCHAR(30)  NOT NULL,
+            email      VARCHAR(100) NOT NULL UNIQUE,
+            role       VARCHAR(20)  NOT NULL,
+            status     VARCHAR(10)  DEFAULT 'Active',
+            created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            is_active  TINYINT(1)   DEFAULT 1
         )
     """)
 
@@ -80,27 +84,98 @@ def init():
         )
      """)
 
+
+
+    print("[INIT] Creating table 'members'...")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS members (
+            id               INT AUTO_INCREMENT PRIMARY KEY,
+            first_name       VARCHAR(30)  NOT NULL,
+            last_name        VARCHAR(30)  NOT NULL,
+            gender           VARCHAR(10)  NOT NULL,
+            dob              DATE         NOT NULL,
+            mobile           VARCHAR(10)  NOT NULL,
+            email            VARCHAR(100) NOT NULL,
+            address          VARCHAR(150) NOT NULL,
+            city             VARCHAR(50)  NOT NULL,
+            state            VARCHAR(50)  NOT NULL,
+            country          VARCHAR(50)  DEFAULT 'India',
+            aadhar           VARCHAR(14),
+            membership_type  VARCHAR(20)  NOT NULL,
+            start_date       DATE         NOT NULL,
+            expiry_date      DATE         NOT NULL,
+            photo            VARCHAR(255),
+            status           VARCHAR(10)  DEFAULT 'Active',
+            notes            VARCHAR(500),
+            created_at       DATETIME     DEFAULT CURRENT_TIMESTAMP,
+            updated_at       DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            is_active        TINYINT(1)   DEFAULT 1
+        )
+    """)
+    print("[INIT] Creating table 'volunteers'...")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS volunteers (
+            id                  INT AUTO_INCREMENT PRIMARY KEY,
+            first_name          VARCHAR(30)  NOT NULL,
+            last_name           VARCHAR(30)  NOT NULL,
+            gender              VARCHAR(10)  NOT NULL,
+            dob                 DATE         NOT NULL,
+            phone               VARCHAR(10)  NOT NULL,
+            email               VARCHAR(100) NOT NULL,
+            address             VARCHAR(150) NOT NULL,
+            skills              VARCHAR(255) NOT NULL,
+            availability_days   VARCHAR(20)  NOT NULL,
+            timing              VARCHAR(20)  NOT NULL,
+            id_proof            VARCHAR(255),
+            status              VARCHAR(10)  DEFAULT 'Active',
+            notes               VARCHAR(500),
+            created_at          DATETIME     DEFAULT CURRENT_TIMESTAMP,
+            updated_at          DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            is_active           TINYINT(1)   DEFAULT 1
+        )
+    """)
     print("[INIT] Creating table 'events'...")
     cursor.execute("""
-         CREATE TABLE IF NOT EXISTS events (   
-            event_id                INT AUTO_INCREMENT PRIMARY KEY,
-            participant_id          INT,
-            event_name              VARCHAR(150),
-            event_type              ENUM('Book fair' , 'Health camp', 'Tournament'),
-            description             VARCHAR(300),
-            start_date              DATE,
-            end_date                DATE,
-            venue                   VARCHAR(150),
-            city                    VARCHAR(50),
-            requirements            VARCHAR(150),
-            expected_participants   INT,
-            event_budget            INT,
-            coordinator             VARCHAR(150),
-            volunteers_needed       INT,
-            attachments             VARCHAR(500),
-            created_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-         )
-     """)
+        CREATE TABLE IF NOT EXISTS events (
+            id                    INT AUTO_INCREMENT PRIMARY KEY,
+            event_name            VARCHAR(150) NOT NULL,
+            event_type            VARCHAR(50)  NOT NULL,
+            description           VARCHAR(300) NOT NULL,
+            start_date            DATE         NOT NULL,
+            end_date              DATE         NOT NULL,
+            venue                 VARCHAR(150) NOT NULL,
+            city                  VARCHAR(50)  NOT NULL,
+            state                 VARCHAR(50)  NOT NULL,
+            country               VARCHAR(50)  DEFAULT 'India',
+            requirements          VARCHAR(300) NOT NULL,
+            expected_participants INT,
+            event_budget          INT,
+            coordinator           VARCHAR(150) NOT NULL,
+            volunteers_needed     INT,
+            attachments           VARCHAR(500),
+            created_at            DATETIME     DEFAULT CURRENT_TIMESTAMP,
+            updated_at            DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            is_active             TINYINT(1)   DEFAULT 1
+        )
+    """)
+    print("[INIT] Creating table 'receipts'...")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS receipts (
+            id              INT AUTO_INCREMENT PRIMARY KEY,
+            receipt_number  VARCHAR(30)  NOT NULL UNIQUE,
+            donation_id     INT          NOT NULL,
+            donor_name      VARCHAR(100) NOT NULL,
+            amount          DECIMAL(10,2) NOT NULL,
+            issue_date      DATE         NOT NULL,
+            generated_by    VARCHAR(50)  DEFAULT 'Admin',
+            created_at      DATETIME     DEFAULT CURRENT_TIMESTAMP,
+            updated_at      DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            is_active       TINYINT(1)   DEFAULT 1,
+            FOREIGN KEY (donation_id) REFERENCES donations(id)
+                ON DELETE RESTRICT
+                ON UPDATE CASCADE
+        )
+    """)
 # THESE CODES WILL BE SET INSIDE IN THE EVENTS TABLE WHEN PARTICIPANT TABLE WILL BE CREATED.:
     # FOREIGN KEY (participant_id) REFERENCES participant (participant_id)
     # ON DELETE CASCADE
